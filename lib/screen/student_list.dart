@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:student_records_app/screens/student_form.dart';
 import '../model/student.dart';
-import '../screen/student_list.dart';
-import 'dart:math';
+import '../services/api_service.dart';
 
 class StudentListScreen extends StatefulWidget {
   const StudentListScreen({super.key});
@@ -13,29 +12,37 @@ class StudentListScreen extends StatefulWidget {
 
 class _StudentListScreenState extends State<StudentListScreen> {
   final List<Student> _students = [];
-
-  void _addStudent(Student student) {
-    setState(() {
-      _students.add(student);
-    });
+  @override
+  void initState() {
+    super.initState();
+    _loadStudents();
   }
 
-  void _deleteStudent(String id) {
-    setState(() {
-      _students.removeWhere((student) => student.id == id);
-    });
-  }
-
-  void _editStudent(Student updatedStudent) {
-    final index =
-        _students.indexWhere((student) => student.id == updatedStudent.id);
+  void _loadStudents() async {
+    final students = await ApiService.getStudents();
 
     setState(() {
-      _students[index] = updatedStudent;
+      _students.clear();
+      _students.addAll(students);
     });
-  }
+
+  void addStudent(Student student) async {
+  await ApiService.addStudent(student);
+  _loadStudents();
+}
+
+  void deleteStudent(String id) async {
+  await ApiService.deleteStudent(id);
+  _loadStudents();
+}
+
+ void editStudent(Student student) async {
+  await ApiService.updateStudent(student);
+  _loadStudents();
+}
 
   @override
+  // ignore: unused_element
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Student Records')),
@@ -62,12 +69,12 @@ class _StudentListScreenState extends State<StudentListScreen> {
                               ),
                             ),
                           );
-                          if (result != null) _editStudent(result);
+                          if (result != null) editStudent(result);
                         },
                       ),
                       IconButton(
                         icon: const Icon(Icons.delete),
-                        onPressed: () => _deleteStudent(student.id),
+                        onPressed: () => deleteStudent(student.id),
                       ),
                     ],
                   ),
@@ -83,9 +90,15 @@ class _StudentListScreenState extends State<StudentListScreen> {
               builder: (_) => const StudentFormScreen(),
             ),
           );
-          if (result != null) _addStudent(result);
+          if (result != null) addStudent(result);
         },
       ),
     );
   }
 }
+
+  @override
+  Widget build(BuildContext context) {
+    // TODO: implement build
+    throw UnimplementedError();
+  }}
